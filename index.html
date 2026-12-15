@@ -1,0 +1,53 @@
+
+import geopandas as gpd
+import matplotlib.pyplot as plt
+
+# Mengambil data administrasi Indonesia
+url = "https://raw.githubusercontent.com/ans-4175/indonesia-geojson/master/indonesia.geojson"
+
+gdf = gpd.read_file(url)
+
+# Melihat atribut data
+print(gdf.columns)
+print(gdf.head())
+
+# Filter wilayah Kabupaten Mamuju
+mamuju = gdf[
+    gdf.astype(str).apply(
+        lambda col: col.str.contains(
+            "Mamuju", case=False, na=False
+        )
+    ).any(axis=1)
+]
+
+# Membuat peta
+fig, ax = plt.subplots(figsize=(10, 10))
+
+mamuju.plot(
+    ax=ax,
+    color="lightblue",
+    edgecolor="black",
+    linewidth=0.8
+)
+
+ax.set_title(
+    "PETA ADMINISTRASI KABUPATEN MAMUJU\nPROVINSI SULAWESI BARAT",
+    fontsize=14,
+    fontweight="bold"
+)
+
+ax.set_axis_off()
+
+plt.savefig(
+    "Peta_Administrasi_Mamuju.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+
+plt.show()
+
+# Menyimpan data hasil filter
+mamuju.to_file(
+    "Administrasi_Mamuju.geojson",
+    driver="GeoJSON"
+)
